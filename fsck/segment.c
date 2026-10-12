@@ -221,7 +221,8 @@ u64 f2fs_read(struct f2fs_sb_info *sbi, nid_t ino, u8 *buffer,
 				remained_blkentries = 1;
 			else
 				remained_blkentries = ADDRS_PER_PAGE(sbi,
-						dn.node_blk, dn.inode_blk);
+						dn.node_blk, dn.inode_blk) -
+						dn.ofs_in_node;
 		}
 		ASSERT(remained_blkentries > 0);
 
