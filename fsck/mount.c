@@ -2071,6 +2071,8 @@ void reset_curseg(struct f2fs_sb_info *sbi, int type)
 		SET_SUM_TYPE(curseg->sum_blk, SUM_TYPE_NODE);
 	se = get_seg_entry(sbi, curseg->segno);
 	se->type = se->orig_type = type;
+	if (need_fsync_data_record(sbi))
+		se->ckpt_type = type;
 	se->dirty = 1;
 }
 
@@ -3008,6 +3010,8 @@ void set_section_type(struct f2fs_sb_info *sbi, unsigned int segno, int type)
 		struct seg_entry *se = get_seg_entry(sbi, segno + i);
 
 		se->type = se->orig_type = type;
+		if (need_fsync_data_record(sbi))
+			se->ckpt_type = type;
 		se->dirty = 1;
 	}
 }

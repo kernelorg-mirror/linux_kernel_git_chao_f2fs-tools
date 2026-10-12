@@ -824,6 +824,7 @@ int update_block(struct f2fs_sb_info *sbi, void *buf, u32 *blkaddr,
 	se->valid_blocks++;
 	f2fs_set_bit(offset, (char *)se->cur_valid_map);
 	if (need_fsync_data_record(sbi)) {
+		se->ckpt_type = type;
 		f2fs_set_bit(offset, (char *)se->ckpt_valid_map);
 		se->ckpt_valid_blocks++;
 	}
