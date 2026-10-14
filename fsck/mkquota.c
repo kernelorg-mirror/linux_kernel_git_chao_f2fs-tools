@@ -25,9 +25,10 @@
 #define UINT_TO_VOIDPTR(val)  ((void *)(intptr_t)(val))
 #define VOIDPTR_TO_UINT(ptr)  ((unsigned int)(intptr_t)(ptr))
 
-#if DEBUG_QUOTA
 static void print_dquot(const char *desc, struct dquot *dq)
 {
+	if (!c.quota_debug)
+		return;
 	if (desc)
 		fprintf(stderr, "%s: ", desc);
 	fprintf(stderr, "%u %lld:%lld:%lld %lld:%lld:%lld\n",
@@ -38,9 +39,6 @@ static void print_dquot(const char *desc, struct dquot *dq)
 		(long long) dq->dq_dqb.dqb_isoftlimit,
 		(long long) dq->dq_dqb.dqb_ihardlimit);
 }
-#else
-#define print_dquot(...)
-#endif
 
 static int write_dquots(dict_t *dict, struct quota_handle *qh)
 {
@@ -379,6 +377,9 @@ errcode_t quota_compare_and_update(struct f2fs_sb_info *sbi,
 
 	if (!dict)
 		goto out;
+
+	/* the per-ID messages below don't tell the quota type */
+	log_debug("Checking %s quota", quota_type2name(qtype));
 
 	err = quota_file_open(sbi, &qh, qtype, 0);
 	if (err) {

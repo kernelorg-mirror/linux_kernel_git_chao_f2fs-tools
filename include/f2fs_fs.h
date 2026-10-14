@@ -1589,6 +1589,7 @@ struct f2fs_configuration {
 	int preen_mode;
 	int ro;
 	int preserve_limits;		/* preserve quota limits */
+	int quota_debug;		/* print quota debug messages */
 	int large_nat_bitmap;
 	int fix_chksum;			/* fix old cp.chksum position */
 	int nolinear_lookup;		/* disable linear lookup */

@@ -92,6 +92,7 @@ void fsck_usage()
 	MSG(0, "  --no-kernel-check skips detecting kernel change\n");
 	MSG(0, "  --kernel-check checks kernel change\n");
 	MSG(0, "  --debug-cache to debug cache when -c is used\n");
+	MSG(0, "  --debug-quota to print quota debug messages, e.g. usage mismatch per ID\n");
 	MSG(0, "  --nolinear-lookup=X X=1: disable linear lookup, X=0: enable linear lookup. For android case, it will disable linear lookup by default\n");
 	MSG(0, "  --fault_injection=%%d to enable fault injection with specified injection rate\n");
 	MSG(0, "  --fault_type=%%d to configure enabled fault injection type\n");
@@ -282,6 +283,7 @@ void f2fs_parse_options(int argc, char *argv[])
 			{"nolinear-lookup", required_argument, 0, 5},
 			{"fault_injection", required_argument, 0, 6},
 			{"fault_type", required_argument, 0, 7},
+			{"debug-quota", no_argument, 0, 8},
 			{0, 0, 0, 0}
 		};
 
@@ -329,6 +331,10 @@ void f2fs_parse_options(int argc, char *argv[])
 					fsck_usage();
 				}
 				c.fault_info.inject_type = val;
+				break;
+			case 8:
+				c.quota_debug = 1;
+				MSG(0, "Info: Debug quota\n");
 				break;
 			case 'a':
 				c.auto_fix = 1;
