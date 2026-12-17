@@ -325,7 +325,7 @@ static void dump_data_blk(struct f2fs_sb_info *sbi, __u64 offset, u32 blkaddr, i
 		dump_folder_contents(sbi, d->dentry_bitmap, F2FS_DENTRY_BLOCK_DENTRIES(d),
 					F2FS_DENTRY_BLOCK_FILENAMES(d), NR_DENTRY_IN_BLOCK);
 #if !defined(__MINGW32__)
-	} if (S_ISLNK(type)) {
+	} else if (S_ISLNK(type)) {
 		dev_write_symlink(buf, c.dump_sym_target_len);
 #endif
 	} else {
@@ -450,7 +450,7 @@ static void dump_xattr(struct f2fs_sb_info *sbi, struct f2fs_node *node_blk, int
 		if (S_ISDIR(type)) {
 			ret = setxattr(".", xattr_name, value,
 							le16_to_cpu(ent->e_value_size), 0);
-		} if (S_ISLNK(type) && c.preserve_symlinks) {
+		} else if (S_ISLNK(type) && c.preserve_symlinks) {
 			ret = lsetxattr(c.dump_symlink, xattr_name, value,
 							le16_to_cpu(ent->e_value_size), 0);
 		} else {
@@ -463,7 +463,7 @@ static void dump_xattr(struct f2fs_sb_info *sbi, struct f2fs_node *node_blk, int
 			ret = setxattr(".", xattr_name, value,
 					le16_to_cpu(ent->e_value_size), 0,
 					XATTR_CREATE);
-		} if (S_ISLNK(type) && c.preserve_symlinks) {
+		} else if (S_ISLNK(type) && c.preserve_symlinks) {
 			ret = setxattr(c.dump_symlink, xattr_name, value,
 					le16_to_cpu(ent->e_value_size), 0,
 					XATTR_CREATE | XATTR_NOFOLLOW);
