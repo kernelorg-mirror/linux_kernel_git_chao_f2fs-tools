@@ -3968,8 +3968,7 @@ static int do_record_fsync_data(struct f2fs_sb_info *sbi,
 {
 	unsigned int segno, offset;
 	struct seg_entry *se;
-	unsigned int ofs_in_node = 0;
-	unsigned int start, end;
+	unsigned int ofs_in_node, addrs;
 	int err = 0, recorded = 0;
 
 	segno = GET_SEGNO(sbi, blkaddr);
@@ -3999,10 +3998,9 @@ static int do_record_fsync_data(struct f2fs_sb_info *sbi,
 		return 0;
 
 	/* step 3: recover data indices */
-	start = start_bidx_of_node(ofs_of_node(node_blk), node_blk);
-	end = start + ADDRS_PER_PAGE(sbi, node_blk, NULL);
+	addrs = ADDRS_PER_PAGE(sbi, node_blk, NULL);
 
-	for (; start < end; start++, ofs_in_node++) {
+	for (ofs_in_node = 0; ofs_in_node < addrs; ofs_in_node++) {
 		blkaddr = datablock_addr(node_blk, ofs_in_node);
 
 		if (!is_valid_data_blkaddr(blkaddr))
