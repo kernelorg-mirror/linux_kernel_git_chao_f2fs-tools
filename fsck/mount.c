@@ -3962,14 +3962,10 @@ next:
 	return err;
 }
 
-static int do_record_fsync_data(struct f2fs_sb_info *sbi,
-					struct f2fs_node *node_blk,
-					block_t blkaddr)
+static int do_record_fsync_node(struct f2fs_sb_info *sbi, block_t blkaddr)
 {
 	unsigned int segno, offset;
 	struct seg_entry *se;
-	unsigned int ofs_in_node, addrs;
-	int err = 0, recorded = 0;
 
 	segno = GET_SEGNO(sbi, blkaddr);
 	se = get_seg_entry(sbi, segno);
@@ -3986,6 +3982,20 @@ static int do_record_fsync_data(struct f2fs_sb_info *sbi,
 
 	se->ckpt_valid_blocks++;
 	f2fs_set_bit(offset, (char *)se->ckpt_valid_map);
+	return 0;
+}
+
+static int do_record_fsync_data(struct f2fs_sb_info *sbi,
+					struct f2fs_node *node_blk,
+					block_t blkaddr)
+{
+	unsigned int segno, offset;
+	struct seg_entry *se;
+	unsigned int ofs_in_node, addrs;
+	int err = 0, recorded = 0;
+
+	if (do_record_fsync_node(sbi, blkaddr))
+		return 1;
 
 	MSG(1, "do_record_fsync_data: [node] ino = %u, nid = %u, blkaddr = %u\n",
 	    ino_of_node(node_blk), ofs_of_node(node_blk), blkaddr);
@@ -4068,8 +4078,16 @@ static int traverse_dnodes(struct f2fs_sb_info *sbi,
 
 		entry = get_fsync_inode(inode_list,
 					ino_of_node(node_blk));
-		if (!entry)
+		if (!entry) {
+			/*
+			 * The kernel walks the whole chain during roll-forward
+			 * recovery, so keep the nodes of non-fsynced inodes
+			 * too, otherwise a new block allocated by fsck can
+			 * overwrite one of them and cut the chain.
+			 */
+			do_record_fsync_node(sbi, blkaddr);
 			goto next;
+		}
 
 		err = do_record_fsync_data(sbi, node_blk, blkaddr);
 		if (err) {
